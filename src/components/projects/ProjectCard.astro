@@ -1,43 +1,182 @@
 ---
 import type { Project } from "@/data/projects";
 
-type Props = Project;
+type Props = Project & {
+  variant?: "masonry" | "grid";
+};
 
-const { title, techs, description,link, isComingSoon } = Astro.props;
+const {
+  title,
+  techs,
+  description,
+  link,
+  image,
+  isComingSoon,
+  variant = "grid",
+} = Astro.props;
 
-const formatTechs = (values: string[]) =>
-  values.toString().replaceAll(",", " • ");
+const Wrapper = isComingSoon ? "div" : "a";
+const wrapperProps = isComingSoon
+  ? { "aria-disabled": "true" }
+  : { href: link, target: "_blank", rel: "noopener noreferrer" };
+
+const visibleTechs = techs.slice(0, 4);
+const extraTechs = techs.length - visibleTechs.length;
+const containerClasses = variant === "masonry" ? "mb-6 break-inside-avoid" : "h-full";
+
+const normalizeImageUrl = (value?: string) => {
+  if (!value) return undefined;
+  const githubMatch = value.match(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\/(.+)$/);
+  return githubMatch
+    ? `https://raw.githubusercontent.com/${githubMatch[1]}/${githubMatch[2]}/${githubMatch[3]}`
+    : value;
+};
+
+const coverUrl = normalizeImageUrl(image);
 ---
 
-<>
-  {
-    isComingSoon && (
-      <div class="t group flex w-full flex-col justify-between gap-2 rounded-md border border-neutral-700 p-4 md:flex-row ">
-        <div class="flex flex-col gap-2">
-         <h3 class="text-lg font-semibold text-gray-900 dark:text-neutral-100">{title}</h3>
-            <p class="text-sm text-gray-600 dark:text-neutral-400 leading-6">{description}</p>
-          <p>{formatTechs(techs)}</p>
+<article class:list={["project-card", containerClasses]}>
+  <Wrapper
+    {...wrapperProps}
+    class="project-card-inner group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white/70 backdrop-blur-sm dark:border-white/10 dark:bg-white/[0.035]"
+  >
+    {
+      coverUrl && (
+        <div class="project-cover relative aspect-[16/10] w-full overflow-hidden border-b border-gray-200/80 dark:border-white/10">
+          <img
+            src={coverUrl}
+            alt={`${title} preview`}
+            loading="lazy"
+            data-project-image
+            class="project-image h-full w-full object-cover"
+          />
         </div>
+      )
+    }
 
-        <p class="w-fit rounded-md   px-4 py-1">Soon</p>
+    <div class="flex flex-1 flex-col gap-4 p-5">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="text-base font-semibold tracking-tight text-gray-900 dark:text-neutral-100 sm:text-lg">
+          {title}
+        </h3>
+
+        <div class="flex shrink-0 items-center gap-2">
+          {
+            isComingSoon && (
+              <span class="rounded-full border border-orange-200 bg-orange-50 px-2.5 py-0.5 text-[11px] font-medium text-orange-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-orange-300">
+                Soon
+              </span>
+            )
+          }
+
+          {
+            !isComingSoon && (
+              <span class="project-arrow inline-flex size-8 items-center justify-center rounded-full border border-gray-200 text-gray-400 transition-colors dark:border-white/10">
+                <svg
+                  class="size-3.5"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M7 17 17 7"></path>
+                  <path d="M8 7h9v9"></path>
+                </svg>
+              </span>
+            )
+          }
+        </div>
       </div>
-    )
+
+      {
+        description && (
+          <p class="line-clamp-3 text-sm leading-relaxed text-gray-600 dark:text-neutral-400">
+            {description}
+          </p>
+        )
+      }
+
+      <div class="mt-auto flex flex-wrap gap-2 pt-1">
+        {
+          visibleTechs.map((tech) => (
+            <span class="rounded-full border border-gray-200 bg-white/60 px-2.5 py-0.5 text-[11px] font-medium text-gray-600 dark:border-white/10 dark:bg-white/[0.045] dark:text-neutral-300">
+              {tech}
+            </span>
+          ))
+        }
+        {
+          extraTechs > 0 && (
+            <span class="rounded-full border border-gray-200 bg-white/60 px-2.5 py-0.5 text-[11px] font-medium text-gray-500 dark:border-white/10 dark:bg-white/[0.045] dark:text-neutral-400">
+              +{extraTechs}
+            </span>
+          )
+        }
+      </div>
+    </div>
+  </Wrapper>
+</article>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>("[data-project-image]").forEach((img) => {
+    const cover = img.closest<HTMLElement>(".project-cover");
+
+    const hideCover = () => {
+      img.style.display = "none";
+      cover?.classList.add("hidden");
+    };
+
+    img.addEventListener("error", hideCover);
+    img.addEventListener("load", () => {
+      img.style.display = "";
+      cover?.classList.remove("hidden");
+    });
+
+    if (img.complete && img.naturalWidth === 0) hideCover();
+  });
+</script>
+
+<style>
+  .project-card-inner {
+    transition:
+      transform 300ms ease,
+      border-color 300ms ease,
+      box-shadow 300ms ease;
   }
 
-  {
-    !isComingSoon && (
-      <a
-        class="group flex w-full cursor-pointer flex-col justify-between gap-2 rounded-md border border-neutral-700 p-4 transition-all duration-300 hover:-translate-y-2 hover:border-orange-500 md:flex-row md:items-center"
-        href={link}
-        target="_blank"
-      >
-        <div class="flex flex-col gap-4 ">
-          <h3 class="text-lg font-semibold text-gray-900 dark:text-neutral-100">{title}</h3>
-            <p class="text-sm text-gray-600 dark:text-neutral-400 leading-6">{description}</p>
-          <p>{formatTechs(techs)}</p>
-        </div>
-
-      </a>
-    )
+  .project-card-inner:hover {
+    transform: translateY(-4px);
+    border-color: rgba(var(--primary-rgb), 0.45);
+    box-shadow: 0 18px 35px -20px rgba(var(--primary-rgb), 0.45);
   }
-</>
+
+  .project-image {
+    transition: transform 500ms ease;
+  }
+
+  .project-card-inner:hover .project-image {
+    transform: scale(1.04);
+  }
+
+  .project-arrow {
+    color: var(--color-primary);
+  }
+
+  .project-card-inner:hover .project-arrow {
+    border-color: rgba(var(--primary-rgb), 0.45);
+    background-color: rgba(var(--primary-rgb), 0.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .project-card-inner,
+    .project-image {
+      transition: none;
+    }
+
+    .project-card-inner:hover {
+      transform: none;
+    }
+  }
+</style>
