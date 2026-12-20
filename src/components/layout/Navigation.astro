@@ -22,12 +22,13 @@ const menu = {
 
 // Common base classes
 const baseClasses = {
-  nav: "nav-links flex w-full justify-center gap-6 max-md:gap-3 max-md:py-6",
-  link: "px-2 py-2 transition-all hover:text-orange-500 max-md:mx-auto max-md:w-full max-md:px-6 max-md:py-2 ",
+  nav: "nav-links flex items-center justify-center gap-1 md:w-auto",
+  link: "rounded-full px-3.5 py-1.5 text-sm font-medium text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-100",
+  activeLink: "bg-orange-50 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400",
   socialContainer: "flex items-center justify-center gap-5 md:hidden",
   dropdown: "relative group flex items-center",
-  dropdownMenu: "absolute left-0 top-full hidden group-hover:block bg-white dark:bg-zinc-800 shadow-lg rounded-md py-2 min-w-[200px] z-50",
-  dropdownItem: "block px-4 py-2 text-sm hover:bg-orange-100 dark:hover:bg-zinc-700 transition-colors"
+  dropdownMenu: "absolute left-0 top-full hidden group-hover:block rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-neutral-800 dark:bg-zinc-900",
+  dropdownItem: "block rounded-lg px-3 py-2 text-sm hover:bg-orange-50 hover:text-orange-600 dark:hover:bg-orange-500/10 dark:hover:text-orange-400 transition-colors"
 } as const;
 ---
 
@@ -36,19 +37,17 @@ const baseClasses = {
     const isHome = window.location.pathname === "/";
     
     // Classes for link states
-    const linkClasses = {
-      active: ["text-orange-500","dark:text-orange-600", "font-bold", "[text-shadow:_1px_1px_11px_rgba(249,152,96,0.7)]"],
-      inactive: ["dark:text-zinc-300",  "text-blacktext"]
-    };
+    const activeClasses = ["bg-orange-50", "text-orange-600", "dark:bg-orange-500/10", "dark:text-orange-400"];
+    const inactiveClasses = ["text-gray-600", "dark:text-neutral-400"];
 
     function toggleLinkClasses(link: Element, isActive: boolean) {
       if (isActive) {
-        link.classList.add(...linkClasses.active);
-        link.classList.remove(...linkClasses.inactive);
+        link.classList.add(...activeClasses);
+        link.classList.remove(...inactiveClasses);
         link.setAttribute('aria-current', 'page');
       } else {
-        link.classList.remove(...linkClasses.active);
-        link.classList.add(...linkClasses.inactive);
+        link.classList.remove(...activeClasses);
+        link.classList.add(...inactiveClasses);
         link.removeAttribute('aria-current');
       }
     }

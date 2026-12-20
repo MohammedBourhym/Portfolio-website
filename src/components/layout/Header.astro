@@ -1,62 +1,99 @@
 ---
+import { getCollection } from "astro:content";
+import type { CollectionEntry } from "astro:content";
 import Navigation from "./Navigation.astro";
 import ThemeIcon from "./ThemeIcon.astro";
-import Social from "../common/Social.astro";
+import projects from "@/data/projects";
 import { Icon } from "astro-icon/components";
 
 const currentPath = Astro.url.pathname;
-const routes = ["/", "/portfolio", "/about-me", ]; 
-
-const github = "https://github.com/MohammedBourhym";
-const linkedin = "https://www.linkedin.com/in/mohammed-bourhym-733b91274/";
-const resumeUrl = "/resume/resume.pdf"; // Path to your resume PDF
-
-// Check if the current route is in the list of routes
+const routes = ["/", "/portfolio", "/about-me"];
 const isActiveRoute = routes.includes(currentPath);
 
-const navItems = isActiveRoute 
+const navItems = isActiveRoute
   ? ["experience", "projects", "certifications", "blog"]
-  : ["home"]; // Change the items
+  : ["home"];
+
+type SearchItem = { title: string; label: string; href: string; external?: boolean };
+
+const posts = (await getCollection("posts"))
+  .filter(
+    (post: CollectionEntry<"posts">) =>
+      post.data.isPublish &&
+      !post.data.isDraft &&
+      post.data.publishedAt <= new Date()
+  )
+  .sort(
+    (first: CollectionEntry<"posts">, second: CollectionEntry<"posts">) =>
+      second.data.publishedAt.getTime() - first.data.publishedAt.getTime()
+  );
+
+const searchItems: SearchItem[] = [
+  { title: "Home", label: "Home", href: "/" },
+  { title: "About me", label: "About", href: "/about-me" },
+  { title: "Experience", label: "Section", href: "/#experience" },
+  { title: "Projects", label: "Section", href: "/#projects" },
+  { title: "Certifications", label: "Section", href: "/#certifications" },
+  { title: "Blog", label: "All posts", href: "/posts/" },
+  ...projects.slice(0, 6).map((project) => ({
+    title: project.title,
+    label: "Project",
+    href: project.link,
+    external: true,
+  })),
+  ...posts.slice(0, 6).map((post) => ({
+    title: post.data.title,
+    label: "Post",
+    href: `/posts/${post.slug}`,
+  })),
+];
 ---
 
-<header
-  role="banner"
-  aria-label="Main navigation"
-  class="sticky top-0 z-50 w-full p-4 font-medium text-gray-800 dark:text-neutral-200 backdrop-blur-md  transition-colors duration-300"
->
-  <div
-    class="relative mx-auto flex max-w-7xl flex-row items-center justify-between max-xl:px-6"
+<header class="fixed inset-x-0 top-0 z-50" role="banner" aria-label="Main navigation">
+  <div class="pointer-events-none absolute inset-x-0 top-0 flex justify-center" aria-hidden="true">
+    <div class="h-[2px] w-full max-w-[1200px] origin-left bg-gradient-to-r from-orange-500 via-orange-300 to-orange-500" id="scroll-progress"></div>
+  </div>
+
+  <nav
+    id="site-nav"
+    class="mx-auto flex h-16 w-full max-w-[1200px] items-center justify-between gap-3 px-10 transition-all duration-300"
+    aria-label="Main navigation"
+    data-scrolled="false"
   >
-    <a href="/" aria-label="Mohammed Bourhym - Software Engineer Portfolio">
-      <span
-        class="text-xl font-bold cursor-pointer transition-all hover:text-orange-500 dark:hover:text-orange-600"
-        aria-hidden="true"
-        title="Mohammed Bourhym"
-      >
-        BOURHYM
+    <a href="/" class="group flex shrink-0 items-center gap-2.5" aria-label="Mohammed Bourhym - Home">
+    
+      <span class="hidden text-sm font-semibold tracking-tight text-gray-900 transition-colors hover:text-orange-500 sm:block dark:text-neutral-100 dark:hover:text-orange-400">
+       Bourhym
       </span>
     </a>
 
-    <Navigation items={navItems} />
-
-    <div class="flex items-center justify-between gap-5 text-xl">
-      <div class="max-md:hidden flex items-center justify-center gap-5" role="list">
-        <Social link={github} iconName="github" />
-        <Social
-          link={linkedin}
-          iconName="linkedin"
-        />
-      </div>
+    <div class="hidden flex-1 justify-center md:flex">
+      <Navigation items={navItems} />
     </div>
-    <div class="flex items-center gap-5 text-xl md:pl-5">
-      <a 
-        href={resumeUrl} 
-        target="_blank" 
-        aria-label="View Resume" 
-        class="transition-all hover:text-orange-500 dark:hover:text-orange-600"
-        id="resume-link"
+
+    <div class="flex shrink-0 items-center gap-1.5">
+      <button
+        type="button"
+        id="search-trigger"
+        class="flex items-center gap-2 rounded-full border border-gray-200 bg-white/70 px-3 py-2 text-sm text-gray-500 transition-colors hover:border-orange-300 hover:text-orange-600 sm:px-4 dark:border-neutral-800 dark:bg-neutral-900/60 dark:text-neutral-400 dark:hover:border-orange-500/40 dark:hover:text-orange-400"
+        aria-label="Search projects and posts"
       >
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5">
+        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+        </svg>
+        <span class="hidden text-sm font-medium lg:inline">Search</span>
+        <kbd class="hidden rounded border border-gray-200 bg-gray-50 px-2 py-0.5 font-mono text-[11px] lg:inline dark:border-neutral-700 dark:bg-neutral-800">⌘K</kbd>
+      </button>
+
+      <a
+        href="/resume/resume.pdf"
+        target="_blank"
+        rel="noreferrer"
+        class="rounded-full p-2 text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600 dark:text-neutral-300 dark:hover:bg-orange-500/10 dark:hover:text-orange-400"
+        aria-label="View resume"
+      >
+        <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
           <polyline points="14 2 14 8 20 8"></polyline>
           <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -64,16 +101,166 @@ const navItems = isActiveRoute
           <polyline points="10 9 9 9 8 9"></polyline>
         </svg>
       </a>
+
       <ThemeIcon />
-      <button 
-        class="hamburger"
+
+      <button
+        type="button"
+        id="mobile-menu-trigger"
+        class="rounded-full p-2 text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600 md:hidden dark:text-neutral-300 dark:hover:bg-orange-500/10 dark:hover:text-orange-400"
         aria-label="Open menu"
         aria-expanded="false"
         aria-controls="mobile-menu"
       >
-        <Icon name="bars" class="hamburger-icon bars-icon" aria-hidden="true" />
-        <Icon name="xmark" class="hamburger-icon xmark-icon" aria-hidden="true" />
+        <Icon name="bars" class="size-5 bars-icon" aria-hidden="true" />
+        <Icon name="xmark" class="size-5 xmark-icon" aria-hidden="true" />
       </button>
     </div>
+  </nav>
+
+  <div
+    id="mobile-menu"
+    class="mobile-menu pointer-events-none invisible absolute right-10 left-10 top-[68px] z-50 rounded-2xl border border-gray-200/70 bg-white/85 p-2 opacity-0 shadow-xl backdrop-blur-xl transition-all duration-200 md:hidden dark:border-neutral-800 dark:bg-neutral-950/85"
+  >
+    <Navigation items={[...navItems, "home"]} />
   </div>
 </header>
+
+<div
+  id="search-modal"
+  class="pointer-events-none invisible fixed inset-0 z-[60] flex items-start justify-center bg-black/20 px-4 pt-[12vh] opacity-0 backdrop-blur-sm transition-all duration-200 dark:bg-black/50"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search projects and posts"
+>
+  <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-gray-200 bg-white/95 shadow-2xl backdrop-blur-xl dark:border-neutral-800 dark:bg-neutral-950/95">
+    <div class="flex items-center gap-3 border-b border-gray-200 px-5 py-4 dark:border-neutral-800">
+      <svg class="size-5 shrink-0 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <line x1="20" y1="20" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input
+        id="search-input"
+        type="search"
+        placeholder="Search projects, posts, pages..."
+        class="w-full bg-transparent text-base text-gray-900 outline-none placeholder:text-gray-400 sm:text-lg dark:text-neutral-100"
+        autocomplete="off"
+      />
+      <kbd class="rounded border border-gray-200 bg-gray-50 px-2 py-1 font-mono text-[11px] text-gray-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400">ESC</kbd>
+    </div>
+    <div id="search-results" class="max-h-[60vh] overflow-y-auto p-2"></div>
+  </div>
+</div>
+
+<script type="application/json" id="search-data" set:html={JSON.stringify(searchItems)}></script>
+
+<script>
+  const nav = document.getElementById("site-nav")!;
+  const progress = document.getElementById("scroll-progress")!;
+  const mobileTrigger = document.getElementById("mobile-menu-trigger")!;
+  const mobileMenu = document.getElementById("mobile-menu")!;
+  const searchTrigger = document.getElementById("search-trigger")!;
+  const searchModal = document.getElementById("search-modal")!;
+  const searchInput = document.getElementById("search-input") as HTMLInputElement;
+  const searchResults = document.getElementById("search-results")!;
+
+  const searchItems = JSON.parse(document.getElementById("search-data")!.textContent || "[]") as Array<{
+    title: string;
+    label: string;
+    href: string;
+    external?: boolean;
+  }>;
+
+  function updateScroll() {
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = scrollable > 0 ? window.scrollY / scrollable : 0;
+    progress.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+    nav.dataset.scrolled = window.scrollY > 12 ? "true" : "false";
+  }
+
+  updateScroll();
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  window.addEventListener("resize", updateScroll);
+
+  function setMenuOpen(open: boolean) {
+    mobileTrigger.setAttribute("aria-expanded", String(open));
+    mobileTrigger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    mobileTrigger.classList.toggle("active", open);
+    mobileMenu.classList.toggle("pointer-events-none", !open);
+    mobileMenu.classList.toggle("invisible", !open);
+    mobileMenu.classList.toggle("opacity-0", !open);
+    mobileMenu.classList.toggle("translate-y-[-8px]", !open);
+    mobileMenu.classList.toggle("scale-[0.98]", !open);
+  }
+
+  mobileTrigger.addEventListener("click", () => {
+    setMenuOpen(mobileTrigger.getAttribute("aria-expanded") !== "true");
+  });
+
+  const searchLinks = (query: string) => {
+    const normalized = query.trim().toLowerCase();
+    return searchItems
+      .filter((item) => `${item.title} ${item.label}`.toLowerCase().includes(normalized))
+      .slice(0, 8);
+  };
+
+  function renderResults(query = "") {
+    const items = searchLinks(query);
+    searchResults.innerHTML = "";
+
+    if (items.length === 0) {
+      searchResults.innerHTML = '<p class="px-3 py-6 text-center text-sm text-gray-500 dark:text-neutral-500">No results found.</p>';
+      return;
+    }
+
+    items.forEach((item, index) => {
+      const link = document.createElement("a");
+      link.href = item.href;
+      if (item.external) {
+        link.target = "_blank";
+        link.rel = "noreferrer";
+      }
+      link.className = "flex items-center justify-between rounded-xl px-3 py-2.5 text-sm text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600 dark:text-neutral-300 dark:hover:bg-orange-500/10 dark:hover:text-orange-400";
+      link.innerHTML = `<span>${item.title}</span><span class="text-xs text-gray-400 dark:text-neutral-500">${item.label}</span>`;
+      if (index === 0) link.dataset.default = "true";
+      searchResults.appendChild(link);
+    });
+  }
+
+  function setSearchOpen(open: boolean) {
+    searchModal.classList.toggle("pointer-events-none", !open);
+    searchModal.classList.toggle("invisible", !open);
+    searchModal.classList.toggle("opacity-0", !open);
+
+    if (open) {
+      renderResults("");
+      searchInput.value = "";
+      window.setTimeout(() => searchInput.focus(), 20);
+    }
+  }
+
+  const openSearch = () => setSearchOpen(true);
+  searchTrigger.addEventListener("click", openSearch);
+
+  document.addEventListener("keydown", (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      openSearch();
+    }
+
+    if (event.key === "Escape") {
+      setSearchOpen(false);
+      setMenuOpen(false);
+    }
+
+    if (event.key === "Enter" && !searchModal.classList.contains("invisible")) {
+      const first = searchResults.querySelector<HTMLAnchorElement>("[data-default='true']");
+      first?.click();
+    }
+  });
+
+  searchModal.addEventListener("click", (event) => {
+    if (event.target === searchModal) setSearchOpen(false);
+  });
+  searchInput.addEventListener("input", () => renderResults(searchInput.value));
+</script>
