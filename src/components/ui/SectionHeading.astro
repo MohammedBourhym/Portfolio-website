@@ -1,0 +1,123 @@
+---
+interface Props {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  align?: "center" | "left";
+  class?: string;
+}
+
+const {
+  eyebrow,
+  title,
+  description,
+  align = "left",
+  class: className = "",
+} = Astro.props;
+
+const alignment = align === "left" ? "items-start text-left" : "items-center text-center";
+---
+
+<div
+  class:list={[
+    "section-heading reveal-heading mb-10 flex flex-col gap-3 md:mb-12",
+    alignment,
+    className,
+  ]}
+>
+  <div class="flex items-center gap-3">
+    <span class="eyebrow-rule" aria-hidden="true"></span>
+    <span class="font-mono text-xs font-semibold uppercase tracking-[0.25em] text-primary">
+      {eyebrow}
+    </span>
+    <span class="eyebrow-rule" aria-hidden="true"></span>
+  </div>
+
+  <h2
+    class="max-w-3xl text-3xl font-bold tracking-tight text-gray-900 dark:text-neutral-100 sm:text-4xl"
+    style="text-wrap: balance;"
+  >
+    {title}
+  </h2>
+
+  {
+    description && (
+      <p class="max-w-2xl text-sm leading-relaxed text-gray-600 dark:text-neutral-400 sm:text-base">
+        {description}
+      </p>
+    )
+  }
+
+  {
+    Astro.slots.has("action") && (
+      <div class:list={["mt-2", align === "center" ? "flex justify-center" : "flex justify-start"]}>
+        <slot name="action" />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .eyebrow-rule {
+    display: block;
+    width: 1.75rem;
+    height: 1px;
+    background-color: var(--color-primary);
+    opacity: 0.65;
+  }
+
+  .reveal-heading {
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 600ms ease,
+      transform 600ms ease;
+  }
+
+  .reveal-heading.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-heading {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  function initSectionHeadingReveal() {
+    const headings = document.querySelectorAll<HTMLElement>(".reveal-heading");
+
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      headings.forEach((heading) => heading.classList.add("is-visible"));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.15, rootMargin: "0px 0px -40px 0px" }
+    );
+
+    headings.forEach((heading) => observer.observe(heading));
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initSectionHeadingReveal);
+  } else {
+    initSectionHeadingReveal();
+  }
+</script>

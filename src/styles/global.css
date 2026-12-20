@@ -7,6 +7,7 @@
 :root {
   --font-open-sans: 'Open Sans', sans-serif;
   --color-primary: #ff5e00; /* primary orange */
+  --primary-rgb: 255, 94, 0;
   --color-primary-hover: #f5471b; /* darker orange for hover states */
   --color-secondary: #121212;
   --color-accent: #ff4719;
@@ -14,19 +15,45 @@
   --color-background-dark: #121212;
   --color-text-light: #262626;
   --color-text-dark: #e0e0e0;
+  --grid-line: rgba(23, 23, 23, 0.06);
 
   /* Orange color palette */
-  --color-orange-100: #fff3e9;
-  --color-orange-200: #ffe0c7;
-  --color-orange-300: #ffcca5;
-  --color-orange-400: #ffb583;
-  --color-orange-500: #ff6c17;
-  --color-orange-600: #ff3300;
+  --color-orange-100: 255 243 233;
+  --color-orange-200: 255 224 199;
+  --color-orange-300: 255 204 165;
+  --color-orange-400: 255 181 131;
+  --color-orange-500: 255 108 23;
+  --color-orange-600: 255 51 0;
 }
 
 /* Dark Mode Setup */
 html.dark {
   color-scheme: dark;
+  --grid-line: rgba(255, 255, 255, 0.07);
+}
+
+/* Grid background pattern */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+/* Section separation */
+.section-divider {
+  border-top: 1px solid rgba(229, 231, 235, 0.9);
+  padding-top: 3rem;
+}
+
+.dark .section-divider {
+  border-top-color: rgba(64, 64, 64, 0.75);
+}
+
+@media (min-width: 768px) {
+  .section-divider {
+    padding-top: 4rem;
+  }
 }
 
 /* Base Styles */
@@ -50,136 +77,53 @@ body {
   display: block;
 }
 
-/* Mobile Navigation Styles */
+/* Navigation */
 .nav-links {
   display: flex;
 }
 
-@media (max-width: 767px) {
-  .nav-links {
-    display: none;
-    position: fixed;
-    top: 68px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    background-color: white;
-    border-bottom: 1px solid #eaeaea;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-    z-index: 40;
-    padding: 1rem 0;
-  }
-
-  .dark .nav-links {
-    background-color: #0c0c0c;
-    border-bottom: 1px solid #333;
-  }
-
-  .nav-links.expanded {
-    display: flex;
-  }
+.mobile-menu .nav-links {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
 }
 
-/* Hamburger Icon */
-.hamburger {
+.mobile-menu .nav-links a {
+  width: 100%;
+  text-align: left;
+  padding: 0.7rem 0.9rem;
+}
+
+.bars-icon,
+.xmark-icon {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.xmark-icon {
   display: none;
 }
 
-@media (max-width: 767px) {
-  .hamburger {
-    display: block;
-    cursor: pointer;
-    position: relative;
-    z-index: 50;
-    border: none;
-    background: transparent;
-  }
-
-  .hamburger-icon {
-    transition: all 0.3s ease;
-  }
-
-  .bars-icon {
-    display: block;
-  }
-
-  .xmark-icon {
-    display: none;
-  }
-
-  .hamburger.active .bars-icon {
-    display: none;
-  }
-
-  .hamburger.active .xmark-icon {
-    display: block;
-  }
-}
-
-/* Mobile Navigation Styles */
-.nav-links {
-  @apply md:flex;
-}
-
-@media (max-width: 767px) {
-  .nav-links {
-    display: none;
-    position: fixed;
-    top: 68px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    background-color: white;
-    border-bottom: 1px solid #eaeaea;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
-    z-index: 40;
-    padding: 1rem 0;
-  }
-
-  .dark .nav-links {
-    background-color: #0c0c0c;
-    border-bottom: 1px solid #333;
-  }
-
-  .nav-links.expanded {
-    display: flex;
-  }
-}
-
-/* Hamburger Icon */
-.hamburger {
+.active .bars-icon {
   display: none;
 }
 
-@media (max-width: 767px) {
-  .hamburger {
-    display: block;
-    cursor: pointer;
-    position: relative;
-    z-index: 50;
-    border: none;
-    background: transparent;
-  }
+.active .xmark-icon {
+  display: block;
+}
 
-  .hamburger-icon {
-    transition: all 0.3s ease;
-  }
+#site-nav[data-scrolled="true"] {
+  margin-top: 0.5rem;
+  max-width: 1024px;
+  border: 1px solid rgba(229, 231, 235, 0.7);
+  border-radius: 9999px;
+  background-color: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(18px) saturate(160%);
+}
 
-  .bars-icon {
-    display: block;
-  }
-
-  .xmark-icon {
-    display: none;
-  }
-
-  .hamburger.active .bars-icon {
-    display: none;
-  }
-
-  .hamburger.active .xmark-icon {
-    display: block;
-  }
+.dark #site-nav[data-scrolled="true"] {
+  border-color: rgba(64, 64, 64, 0.7);
+  background-color: rgba(10, 10, 10, 0.75);
 }
 
 /* Custom Scrollbar */

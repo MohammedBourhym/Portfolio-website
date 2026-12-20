@@ -110,12 +110,21 @@ const schemaData = {
     <title>{title}</title>
   </head>
   <body
-    class="mx-auto flex min-h-screen max-w-[1200px] flex-col gap-9 bg-white dark:bg-neutral-950 px-10 py-8 text-sm text-neutral-700 dark:text-neutral-400 md:gap-20 md:py-16 transition-colors duration-300"
+    class="mx-auto min-h-screen max-w-[1200px] bg-transparent px-10 pt-0 pb-8 text-sm text-neutral-700 dark:text-neutral-400 md:pt-0 md:pb-16 transition-colors duration-300"
   >
-    <Header />
+    <div class="fixed inset-0 -z-20 bg-white dark:bg-neutral-950" aria-hidden="true"></div>
+    <div
+      class="bg-grid pointer-events-none fixed inset-0 -z-10 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_20%,black,transparent)] [-webkit-mask-image:radial-gradient(ellipse_70%_60%_at_50%_20%,black,transparent)]"
+      aria-hidden="true"
+    ></div>
     <BlurCircle position="top" color={theme.colors.blur.top} />
     <BlurCircle position="bottom" color={theme.colors.blur.bottom} />
-    <slot />
-    <Footer/>
+    <Header />
+    <div class="relative z-10 flex min-h-screen flex-col">
+      <div class="flex flex-1 flex-col gap-9 pt-24 md:gap-20 md:pt-28">
+        <slot />
+        <Footer />
+      </div>
+    </div>
   </body>
 </html>

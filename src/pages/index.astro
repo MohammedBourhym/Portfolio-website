@@ -2,14 +2,12 @@
 import { getCollection } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import { Image } from "astro:assets"
-import Tools from "@/components/common/Tools.astro";
 import Layout from "@/layouts/Layout.astro";
 const email = "simobourhym01@gmail.com";
 const github = "https://github.com/MohammedBourhym";
 const linkedin = "https://www.linkedin.com/in/mohammed-bourhym-733b91274/";
 import PostCard from "@/components/blog/PostCard.astro";
 import ProjectCard from "@/components/projects/ProjectCard.astro";
-import ExperienceCard from "@/components/experience/ExperienceCard.astro";
 import CertificationCard from "@/components/certifications/CertificationCard.astro";
 import Link from "@/components/shared/Link.astro";
 import convertAsteriskToStrongTag from "@/utils/convertAsteriskToStrongTag";
@@ -17,9 +15,14 @@ import convertAsteriskToStrongTag from "@/utils/convertAsteriskToStrongTag";
 import presentation from "@/data/presentation";
 import projects from "@/data/projects";
 import experiences from "@/data/experiences";
+import education from "@/data/education";
 import certifications from "@/data/certifications";
 import type { Certification } from "@/data/certifications";
 import Social from "@/components/common/Social.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Skills from "@/components/sections/Skills.astro";
+import ExperienceTimeline from "@/components/sections/ExperienceTimeline.astro";
+import EducationTimeline from "@/components/sections/EducationTimeline.astro";
 
 type BlogPost = CollectionEntry<"posts">;
 
@@ -35,48 +38,99 @@ const posts = (await getCollection("posts"))
 ---
 
 <Layout title="Mohammed Bourhym | Software Engineer " description="Mohammed Bourhym - Software engineer specializing in Web development, and modern technologies. Explore my portfolio, projects, and professional experience. Available for collaboration.">
-  <main class="flex flex-col gap-20">
-   <article
-  class="flex flex-col md:flex-row items-center gap-8 md:gap-12 p-6 border border-gray-200 dark:border-neutral-800 rounded-xl bg-gray-50 dark:bg-neutral-950 shadow-lg transition-colors duration-300"
-  id="home"
->
-  {
-    presentation.profile && (
-      <div class="flex flex-col items-center md:items-start gap-4 w-full md:w-1/3">
-        <Image
-  src={presentation.profile}
-  class="aspect-square object-cover  border-neutral-800 rounded-xl w-full h-auto h-full "
-  alt="Your Profile"
-  width="300"
-  height="300"
-/>
+  <main class="flex flex-col gap-20 md:gap-24">
+    <section class="relative flex min-h-[calc(100vh-7rem)] items-center overflow-hidden py-16 md:min-h-[calc(100vh-8rem)]" id="home">
+      <div class="pointer-events-none absolute left-[8%] top-[12%] h-72 w-72 rounded-full bg-orange-500/10 blur-3xl dark:bg-orange-500/15"></div>
+      <div class="pointer-events-none absolute bottom-[8%] right-[6%] h-64 w-64 rounded-full bg-amber-400/10 blur-3xl dark:bg-orange-400/10"></div>
+
+      <div class="relative mx-auto grid w-full max-w-6xl items-center gap-12 md:grid-cols-[1.1fr_0.9fr] md:gap-16">
+        <div class="flex flex-col items-start gap-7 text-left">
+          <div class="inline-flex items-center gap-2 rounded-full border border-orange-300/70 bg-orange-50/90 px-3 py-1 text-xs font-semibold text-orange-700 shadow-sm dark:border-white/10 dark:bg-white/[0.06] dark:text-orange-300 dark:shadow-none">
+            <span class="h-1.5 w-1.5 rounded-full bg-orange-500 dark:bg-orange-400"></span>
+            Software Engineer · Web, Cloud & AI
+          </div>
+
+          <div class="space-y-5">
+            <h1 class="max-w-2xl text-4xl font-semibold tracking-tight text-gray-900 dark:text-neutral-100 md:text-6xl">
+              Hi, I’m <span class="text-orange-500 dark:text-orange-400">Mohammed Bourhym</span>
+            </h1>
+            <p
+              class="max-w-xl text-base leading-7 text-gray-600 dark:text-neutral-400 md:text-lg"
+              set:html={convertAsteriskToStrongTag("I build reliable web applications with *clean architecture*, *DevOps practices*, and *practical AI* — from interface to cloud deployment.")}
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="#projects"
+              class="inline-flex items-center rounded-full bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-orange-600"
+            >
+              View projects
+            </a>
+            <a
+              href={`mailto:${email}`}
+              class="inline-flex items-center rounded-full border border-gray-300 bg-white/60 px-5 py-2.5 text-sm font-medium text-gray-800 transition-colors hover:border-orange-300 hover:text-orange-600 dark:border-neutral-700 dark:bg-neutral-900/60 dark:text-neutral-200 dark:hover:border-orange-500/50 dark:hover:text-orange-400"
+            >
+              Get in touch
+            </a>
+            <a
+              href="/resume/resume.pdf"
+              target="_blank"
+              rel="noreferrer"
+              class="inline-flex items-center rounded-full px-3 py-2.5 text-sm font-medium text-gray-600 underline decoration-dashed underline-offset-6 transition-colors hover:text-orange-600 dark:text-neutral-400 dark:hover:text-orange-400"
+            >
+              View resume
+            </a>
+          </div>
+
+          <div class="flex items-center gap-4" role="list" aria-label="Social media links">
+            <Social link={github} iconName="github" />
+            <Social link={linkedin} iconName="linkedin" />
+            <Social link={`mailto:${email}`} iconName="envelope" />
+          </div>
+        </div>
+
+        {presentation.profile && (
+          <div class="relative mx-auto w-full max-w-sm md:max-w-[360px]">
+            <div class="absolute -inset-6 rounded-[2.5rem] bg-gradient-to-br from-orange-500/25 via-transparent to-orange-300/20 blur-2xl"></div>
+            <div class="absolute -left-4 top-6 hidden h-24 w-24 rounded-2xl border-l-4 border-t-4 border-orange-400/60 md:block"></div>
+            <div class="absolute -bottom-5 -right-4 hidden h-28 w-28 rounded-2xl border-b-4 border-r-4 border-orange-400/60 md:block"></div>
+            <Image
+              src={presentation.profile}
+              class="relative aspect-[4/5] w-full rounded-[2rem] border border-gray-200 object-cover object-center shadow-2xl dark:border-neutral-800"
+              alt="Mohammed Bourhym portrait"
+              width="560"
+              height="700"
+              loading="eager"
+            />
+          </div>
+        )}
       </div>
-    )
-  }
 
-  <!-- Vertical divider -->
-  <div class="hidden md:block w-px bg-gray-300 dark:bg-neutral-700 h-[140px]"></div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-5 z-10">
+        <div class="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 text-xs text-gray-500 dark:text-neutral-500">
+          <p class="inline-flex items-center gap-1.5 font-mono tracking-wide">
+            <kbd class="rounded border border-gray-200 bg-white/70 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-300">Ctrl</kbd>
+            <span aria-hidden="true">+</span>
+            <kbd class="rounded border border-gray-200 bg-white/70 px-1.5 py-0.5 font-mono text-[10px] text-gray-600 dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-300">P</kbd>
+            <span class="font-sans normal-case tracking-normal">to view resume</span>
+          </p>
 
-  <!-- Right side: text and social -->
-  <div class="flex flex-col gap-6 w-full md:w-2/3">
-    <h1 class="text-3xl font-semibold text-gray-900 dark:text-neutral-100">
-      Mohammed Bourhym | Software Engineer 
-    </h1>
-
-    <h2
-      class="max-w-prose leading-6 text-gray-600 dark:text-neutral-400"
-      set:html={convertAsteriskToStrongTag("Hi, I'm *Mohammed Bourhym*, a passionate software engineer specializing in web development. I create modern web applications applying modern software architecture, cloud technologies, and AI to deliver high-quality software.")}
-    />
-  <div class="flex items-center gap-2" role="list" aria-label="Social media links">
-      <Social link={email} iconName="envelope" />
-      <Social link={github} iconName="github"  />
-      <Social link={linkedin} iconName="linkedin"  />
-    </div>
-  
-  </div>
-</article>
-
-  <p class="text-sm text-gray-500 dark:text-neutral-500 mt-2 italic print-instructions m-auto">Press Ctrl+P to open resume</p>
+          <a
+            href="#posts"
+            class="pointer-events-auto inline-flex items-center gap-2 font-mono uppercase tracking-[0.18em] text-gray-500 transition-colors hover:text-orange-600 dark:text-neutral-500 dark:hover:text-orange-400"
+            aria-label="Scroll down to explore the portfolio"
+          >
+            <span class="hidden sm:inline">Scroll to explore</span>
+            <span class="inline-flex size-7 items-center justify-center rounded-full border border-gray-200 bg-white/70 dark:border-white/10 dark:bg-white/[0.06]">
+              <svg class="size-3.5 animate-bounce motion-reduce:animate-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
@@ -91,11 +145,14 @@ const posts = (await getCollection("posts"))
 </script>
 
 <!-- Blog Section -->
-    <article class="flex flex-col gap-8">
-      <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="text-lg text-gray-900 dark:text-neutral-100">Latest posts</h3>
-        <Link href="/posts" label="See all posts" isUnderline target="_self" />
-      </header>
+    <article class="section-divider flex flex-col" id="posts">
+      <SectionHeading
+        eyebrow="Journal"
+        title="Latest posts"
+        description="Notes on software engineering, DevOps, and cloud infrastructure."
+      >
+        <Link slot="action" href="/posts" label="See all posts" isUnderline target="_self" />
+      </SectionHeading>
       {posts.length === 0 && <p>Soon, stay connected 👀...</p>}
 
       <section class="flex flex-col gap-4 md:flex-row md:flex-wrap">
@@ -117,58 +174,46 @@ const posts = (await getCollection("posts"))
 
 
 
- <!-- Experience Section -->  
-    <article class="flex flex-col gap-8" id="experience">
-  <header class="flex w-full flex-row justify-between gap-2">
-    <h3 class="text-lg text-gray-900 dark:text-neutral-100">
-      Experience ({experiences.length})
-    </h3>
-  </header>
+<!-- Experience Section -->
+    <ExperienceTimeline experiences={experiences} />
 
-  {experiences.length === 0 && <p>Oops, no experience yet!</p>}
-
-  <section class="flex flex-col gap-4">
-    {
-      experiences.length !== 0 &&
-      experiences.map((exp) => <ExperienceCard {...exp} />)
-    }
-  </section>
-</article>
-
-
-
-
-
- <!-- Project Section -->  
-    <article class="flex flex-col gap-8" id="projects">
-      <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="text-lg text-gray-900 dark:text-neutral-100">
-          Projects
-        </h3>
-          <Link href="/projects" label="See all projects" isUnderline target="_self" />
-      </header>
+ <!-- Project Section -->
+    <article class="section-divider flex flex-col" id="projects">
+      <SectionHeading
+        eyebrow="Projects"
+        title="Things I've built"
+        description="Selected work across web development, cloud, and AI."
+      >
+        <Link slot="action" href="/projects" label="See all projects" isUnderline target="_self" />
+      </SectionHeading>
       {projects.length === 0 && <p>Oops, I must work^^^^^</p>}
 
-      <section class="flex flex-col gap-4">
+      <section class="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         {
           projects.length !== 0 &&
-            projects.slice(0, 3).map((project) => <ProjectCard {...project} />)
+            projects.slice(0, 3).map((project) => (
+              <ProjectCard {...project} variant="grid" />
+            ))
         }
       </section>
     </article>
 
+<!-- Education Section -->
+    <EducationTimeline education={education} />
+
 
 
 <!-- Certifications Section -->
-    <article class="flex flex-col gap-8" id="certifications">
-      <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="text-lg text-gray-900 dark:text-neutral-100">
-          Certifications ({certifications.length})
-        </h3>
+    <article class="section-divider flex flex-col" id="certifications">
+      <SectionHeading
+        eyebrow="Certifications"
+        title="Learning milestones"
+        description={`${certifications.length} credentials from hands-on courses and programs.`}
+      >
         {certifications.length > 4 && (
-          <Link href="/certifications" label="See all certifications" isUnderline target="_self" />
+          <Link slot="action" href="/certifications" label="See all certifications" isUnderline target="_self" />
         )}
-      </header>
+      </SectionHeading>
       {certifications.length === 0 && <p>No certifications yet!</p>}
 
       <section class="flex flex-col gap-4 md:grid md:grid-cols-2">
@@ -181,19 +226,16 @@ const posts = (await getCollection("posts"))
 
 
 
-<!-- Tech Section-->
-
-<section class="flex flex-col gap-8">
-  <h3 class="text-lg text-gray-900 dark:text-neutral-100">Tech Stack</h3>
-  <Tools variant="center" size="md" linkEnabled={false} />
-</section>
-
+<!-- Skills Section -->
+    <Skills />
 
 <!---Footer---->
-    <article class="flex flex-col gap-8">
-      <header class="flex w-full flex-row justify-between gap-2">
-        <h3 class="text-lg text-gray-900 dark:text-neutral-100">Get in touch</h3>
-      </header>
+    <article class="section-divider flex flex-col" id="contact">
+      <SectionHeading
+        eyebrow="Contact"
+        title="Let's build something"
+        description="Have a role, project, or idea in mind? My inbox is open."
+      />
       <p class="text-gray-700 dark:text-neutral-400">
         Email me at <Link
           href={`mailto:${presentation.mail}`}

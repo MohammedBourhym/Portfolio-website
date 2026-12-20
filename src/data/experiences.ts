@@ -8,6 +8,7 @@ export interface Experience {
   description: string;
   link: string;
   techStack: string[];
+  current?: boolean;
 }
 
 const experiences: Experience[] = [{
