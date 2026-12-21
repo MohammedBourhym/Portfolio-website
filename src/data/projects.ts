@@ -16,6 +16,13 @@ const projects: Project[] = [
     link: "https://github.com/MohammedBourhym/AI-Public-Speaking-Coach"
   },
   {
+    title: "IT Support Ticketing System",
+    description: "A full-stack IT support ticketing platform built with a microservices architecture, featuring role-based ticket workflows, real-time chat, notifications, and cloud-ready deployment on AWS.",
+    image: "https://github.com/MohammedBourhym/it-support/raw/main/images/ticket-agent.png",
+    techs: ["Angular", "TypeScript", "TailwindCSS", "Spring Boot", "Spring Cloud", "Kafka", "PostgreSQL", "Docker", "Kubernetes", "Terraform", "AWS"],
+    link: "https://github.com/MohammedBourhym/it-support"
+  },
+  {
     title: "CapLearn",
     description: "An interactive language learning platform using video subtitles from YouTube or local uploads, featuring word-level timestamps, vocabulary tracking, and Groq's Whisper API integration.",
     image: "https://github.com/MohammedBourhym/CapLearn/blob/main/Demo.png",
