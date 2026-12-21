@@ -9,6 +9,13 @@ export type Project = {
 
 const projects: Project[] = [
   {
+    title: "PresentAI Coach",
+    description: "An AI-powered computer vision public speaking coach that analyzes presentation videos for posture, eye contact, gestures, speech rate, filler words, and voice, then delivers scored feedback through a live dashboard and 3D avatar.",
+    image: "https://github.com/MohammedBourhym/AI-Public-Speaking-Coach/blob/main/screens/Demo.jpeg",
+    techs: ["React", "TypeScript", "Vite", "TailwindCSS", "Three.js", "Flask", "MediaPipe", "Whisper", "Librosa", "OpenAI API", "Docker"],
+    link: "https://github.com/MohammedBourhym/AI-Public-Speaking-Coach"
+  },
+  {
     title: "CapLearn",
     description: "An interactive language learning platform using video subtitles from YouTube or local uploads, featuring word-level timestamps, vocabulary tracking, and Groq's Whisper API integration.",
     image: "https://github.com/MohammedBourhym/CapLearn/blob/main/Demo.png",
